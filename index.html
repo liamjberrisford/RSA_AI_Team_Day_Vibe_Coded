@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firework Display Designer</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Firework Display Designer</h1>
+      <p>Experiment, orchestrate, and export dazzling pyrotechnic shows.</p>
+    </div>
+    <div class="status-panel">
+      <div class="status-indicator" id="recordStatus">Record: Off</div>
+      <div class="status-indicator" id="timelineStatus">Timeline: Idle</div>
+      <div class="status-indicator" id="musicStatus">Music: None</div>
+    </div>
+    <div class="hero-buttons">
+      <button id="remixButton" class="remix-button flash"><span>REMIX MAYHEM</span></button>
+      <button id="armageddonButton" class="armageddon-button"><span>ARMAGEDDON MODE</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="canvas-container">
+        <canvas id="sky" width="1280" height="720"></canvas>
+        <div class="hud">
+          <span id="clock">00:00.000</span>
+          <button id="toggleGrid" class="ghost-button">Toggle Horizon Grid</button>
+        </div>
+      </div>
+      <div class="environment-controls panel">
+        <h2>Environment</h2>
+        <label>
+          Sky Gradient
+          <input type="color" id="skyColorTop" value="#050314">
+          <input type="color" id="skyColorBottom" value="#2d064c">
+        </label>
+        <label>
+          Moon Phase
+          <input type="range" id="moonPhase" min="0" max="1" step="0.05" value="0.75">
+        </label>
+        <label>
+          Moon Altitude
+          <input type="range" id="moonAltitude" min="0.2" max="0.9" step="0.01" value="0.35">
+        </label>
+        <label>
+          Moon Azimuth
+          <input type="range" id="moonAzimuth" min="0.1" max="0.9" step="0.01" value="0.75">
+        </label>
+        <label>
+          Ground Glow
+          <input type="range" id="groundGlow" min="0" max="1" step="0.05" value="0.4">
+        </label>
+        <label>
+          Wind (°)
+          <input type="range" id="windDirection" min="-45" max="45" step="1" value="0">
+        </label>
+        <label>
+          Wind Strength
+          <input type="range" id="windPower" min="0" max="20" step="1" value="4">
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="enableSound" checked>
+          <span>Supervised launch sounds</span>
+        </label>
+        <div class="music-upload">
+          <label for="musicFile" class="ghost-button">Attach Music Track</label>
+          <input type="file" id="musicFile" accept="audio/*">
+          <button id="playMusic" disabled>Play</button>
+          <button id="pauseMusic" disabled>Pause</button>
+          <button id="clearMusic" disabled>Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="control-grid">
+      <div class="launch-params panel">
+        <h2>Launch Parameters</h2>
+        <div class="selectors">
+          <label>
+            Firework Profile
+            <select id="fireworkProfile">
+              <option value="burst">Burst (Classic)</option>
+              <option value="peony">Peony (Layered)</option>
+              <option value="willow">Willow (Trailing)</option>
+              <option value="crossette">Crossette (Splitting)</option>
+              <option value="palm">Palm (Spokes)</option>
+              <option value="fountain">Fountain (Ground)</option>
+              <option value="ring">Ring (Halo)</option>
+              <option value="comet">Comet (Tracer)</option>
+            </select>
+          </label>
+          <label>
+            Color Palette
+            <input type="color" id="primaryColor" value="#ff3366">
+            <input type="color" id="secondaryColor" value="#33d7ff">
+          </label>
+        </div>
+
+        <div class="slider-grid">
+          <label>
+            Launch Angle (°)
+            <input type="range" id="launchAngle" min="30" max="150" step="1" value="90">
+          </label>
+          <label>
+            Velocity
+            <input type="range" id="launchVelocity" min="20" max="120" step="1" value="80">
+          </label>
+          <label>
+            Explosion Delay (s)
+            <input type="range" id="explosionDelay" min="0.8" max="3.5" step="0.1" value="1.6">
+          </label>
+          <label>
+            Particle Count
+            <input type="range" id="particleCount" min="20" max="250" step="5" value="120">
+          </label>
+          <label>
+            Trail Duration
+            <input type="range" id="trailDuration" min="0" max="1" step="0.05" value="0.6">
+          </label>
+          <label>
+            Sparkle Intensity
+            <input type="range" id="sparkleIntensity" min="0" max="1" step="0.05" value="0.5">
+          </label>
+        </div>
+
+        <div class="buttons">
+          <button id="launchNow">Launch Now</button>
+          <button id="simulateSpread">Preview Spread</button>
+        </div>
+      </div>
+
+      <div class="timeline panel">
+        <h2>Sequence Timeline</h2>
+        <div class="timeline-controls">
+          <button id="startRecording" class="accent">Record</button>
+          <button id="stopRecording" disabled>Stop</button>
+          <button id="playSequence">Play</button>
+          <button id="pauseSequence" disabled>Pause</button>
+          <button id="resetSequence">Reset</button>
+        </div>
+        <div class="timeline-list" id="timelineList"></div>
+        <div class="timeline-actions">
+          <button id="shuffleTimeline" class="ghost-button">Shuffle Sequence</button>
+          <button id="normalizeTiming" class="ghost-button">Normalize Timing</button>
+        </div>
+      </div>
+
+      <div class="sequence-editor panel">
+        <h2>Sequence Editor</h2>
+        <div class="editor-content">
+          <div class="field">
+            <label for="eventOffset">Offset (s)</label>
+            <input type="number" step="0.01" id="eventOffset" value="0">
+          </div>
+          <div class="field">
+            <label for="eventName">Cue Name</label>
+            <input type="text" id="eventName" placeholder="Grand finale volley">
+          </div>
+          <div class="action-row">
+            <button id="updateEvent" disabled>Update Selected</button>
+            <button id="duplicateEvent" disabled>Duplicate</button>
+            <button id="deleteEvent" disabled>Delete</button>
+          </div>
+          <div class="cue-hints">
+            <p>Click an event above to edit. Use offsets to sync fireworks with music beats.</p>
+            <button id="snapToBeat" class="ghost-button">Snap To Beat Grid</button>
+            <label class="toggle">
+              <input type="checkbox" id="loopPlayback">
+              <span>Loop playback</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="exporter panel">
+        <h2>Instruction Files</h2>
+        <div class="export-actions">
+          <button id="exportSequence" class="accent">Export JSON</button>
+          <button id="exportCSV">Export CSV</button>
+          <button id="importSequence">Import File</button>
+          <input type="file" id="importFile" accept=".json,.csv" hidden>
+        </div>
+        <div class="stats">
+          <div>
+            <strong>Total Events</strong>
+            <span id="totalEvents">0</span>
+          </div>
+          <div>
+            <strong>Duration</strong>
+            <span id="sequenceDuration">0.0s</span>
+          </div>
+          <div>
+            <strong>Sync Points</strong>
+            <span id="syncPoints">0</span>
+          </div>
+        </div>
+        <textarea id="instructionPreview" readonly placeholder="Export preview will appear here..."></textarea>
+        <button id="generateStoryboard" class="ghost-button">Generate Storyboard Notes</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="tips">
+      <p>Tip: Record your show in real-time, then fine-tune the cue list, export instructions, and share with your pyrotechnics crew.</p>
+      <button id="loadSample">Load Sample Showcase</button>
+    </div>
+  </footer>
+
+  <dialog id="storyboardDialog">
+    <form method="dialog">
+      <h3>Storyboard Notes</h3>
+      <div id="storyboardContent"></div>
+      <menu>
+        <button value="cancel">Close</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
